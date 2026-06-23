@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Save the Smart City - Malang</title>
+  <link rel="stylesheet" href="style.css?v=6.0">
+</head>
+<body class="security-mode">
+  <!-- Siren overlay for emergency warnings -->
+  <div id="siren" class="siren-overlay"></div>
+  
+  <div id="app-container">
+    
+    <!-- ==========================================
+         1. WELCOME SCREEN (REGISTRATION & ROLE)
+         ========================================== -->
+    <div id="intro-screen" class="screen active">
+      <div class="cyber-grid"></div>
+      <div class="welcome-box glow-panel">
+        <div class="title-container">
+          <h1 class="glitch-text">SAVE THE SMART CITY</h1>
+          <h2>RECOVERY OPERATIONS Center</h2>
+        </div>
+        
+        <div class="form-group">
+          <label for="team-name">Nama Tim (SMA / SMK)</label>
+          <input type="text" id="team-name" placeholder="Ketik nama tim seru kalian..." autocomplete="off" maxlength="15">
+        </div>
+        
+        <div class="form-group">
+          <label for="school-name">Asal Sekolah</label>
+          <input type="text" id="school-name" placeholder="Contoh: SMKN 4 Malang..." autocomplete="off" maxlength="25">
+        </div>
+        
+        <div class="form-group">
+          <label style="text-align: center; display: block; margin-top: 25px;">PILIH SPESIALISASI TIM KAMU</label>
+          <div class="role-selector">
+            
+            <!-- Cyber Security Card -->
+            <div class="role-card security" onclick="selectRole('security')">
+              <h3>Cyber Security Analyst</h3>
+              <p>Investigasi serangan siber di Malang! Pecahkan Caesar Cipher, decode kode Base64, dan temukan key CCTV tersembunyi.</p>
+              <div class="difficulty-tag easy">Tingkat: Detektif Siber 🔍</div>
+            </div>
+            
+            <!-- Software Engineer Card -->
+            <div class="role-card programmer" onclick="selectRole('programmer')">
+              <h3>Software Engineer</h3>
+              <p>Menganalisis sistem smart city yang error! Perbaiki kode program lalu lintas, parkir, dan kualitas udara kota.</p>
+              <div class="difficulty-tag medium">Tingkat: Code Architect 💻</div>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="launch-btn-container">
+          <button class="glow-btn" id="launch-btn" onclick="startGame()">Mulai Simulasi ⚡</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ==========================================
+         2. MAIN DASHBOARD SCREEN (ACTIVE GAME)
+         ========================================== -->
+    <div id="game-screen" class="screen">
+      
+      <!-- Top HUD Bar -->
+      <header id="game-header" class="glow-panel">
+        <div class="header-left">
+          <div class="header-logo">SMART<span>CITY</span></div>
+          <div id="role-indicator-badge" class="role-badge sec-badge">Cyber Analyst</div>
+        </div>
+        
+        <!-- UI Progress Bar in HUD -->
+        <div class="hud-progress-wrapper">
+          <span class="hud-progress-label">Sistem Pulih: <span id="hud-progress-text">0 / 3</span></span>
+          <div class="hud-progress-bar">
+            <div id="hud-progress-fill" class="hud-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+        
+        <div class="header-right">
+          <div class="hud-item">
+            <span class="hud-label">Tim</span>
+            <span id="hud-team" class="hud-val team-val">-</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Timer</span>
+            <span id="hud-timer" class="hud-val">00:00</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Skor Operasi</span>
+            <span id="hud-score" class="hud-val">1000</span>
+          </div>
+          <div class="header-controls">
+            <button id="sound-btn" class="icon-btn" onclick="toggleMute()" title="Mute/Unmute">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+      
+      <!-- Split Panel Content -->
+      <div id="game-content">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="status-sidebar glow-panel" id="sidebar-panel">
+          <div class="sidebar-title">Modul Peta Malang</div>
+          <ul class="sidebar-menu">
+            
+            <!-- Menu Item 1: Traffic Control -->
+            <li class="menu-item active" onclick="loadMission(0)">
+              <div class="menu-item-info">
+                <span class="menu-label">Traffic Control</span>
+              </div>
+              <div class="menu-item-right">
+                <div id="status-m1" class="status-indicator error">
+                  <div class="status-dot"></div>
+                  <span class="status-txt">ERROR</span>
+                </div>
+              </div>
+            </li>
+            
+            <!-- Menu Item 2: Parking System -->
+            <li class="menu-item" onclick="loadMission(1)">
+              <div class="menu-item-info">
+                <span class="menu-label">Parking System</span>
+              </div>
+              <div class="menu-item-right">
+                <div id="status-m2" class="status-indicator error">
+                  <div class="status-dot"></div>
+                  <span class="status-txt">ERROR</span>
+                </div>
+              </div>
+            </li>
+            
+            <!-- Menu Item 3: CCTV / Air Quality -->
+            <li class="menu-item" onclick="loadMission(2)">
+              <div class="menu-item-info">
+                <span id="menu-label-m3" class="menu-label">CCTV Monitor</span>
+              </div>
+              <div class="menu-item-right">
+                <div id="status-m3" class="status-indicator error">
+                  <div class="status-dot"></div>
+                  <span class="status-txt">ERROR</span>
+                </div>
+              </div>
+            </li>
+            
+          </ul>
+          
+          <div class="sidebar-footer">
+            <button class="glow-btn danger" onclick="confirmReset()">Mulai Ulang Game</button>
+          </div>
+        </aside>
+        
+        <!-- Center Action Display -->
+        <main class="main-display glow-panel" id="main-panel">
+          
+          <div class="display-header">
+            <h2 id="display-title">Ops Center Dashboard</h2>
+            <div id="display-subtitle-status" class="status-indicator error">
+              <div class="status-dot"></div>
+              <span>BEBERAPA SISTEM KOTA RUSAK</span>
+            </div>
+          </div>
+          
+          <div class="display-body" id="display-body-content">
+            
+            <!-- DEFAULT / INITIAL SCREEN -->
+            <div id="mission-default" class="default-mission-view active">
+              <div class="city-map-container">
+                <svg id="city-svg-map" viewBox="0 0 400 200">
+                  <rect width="100%" height="100%" fill="rgba(59, 130, 246, 0.01)"/>
+                  <path d="M 50,50 L 150,50 L 200,100 L 300,100 L 350,150" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="2"/>
+                  <path d="M 100,180 L 150,50 L 250,30 L 300,100" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="2"/>
+                  
+                  <!-- Map Nodes representing our 3 systems -->
+                  <g class="map-node" onclick="loadMission(0)">
+                    <circle id="node-traffic" cx="150" cy="50" r="10" fill="#ef4444"/>
+                    <text x="150" y="32" font-family="var(--font-sans)" font-weight="600" font-size="8" fill="#f8fafc" text-anchor="middle">TRAFFIC CONTROL</text>
+                  </g>
+                  <g class="map-node" onclick="loadMission(1)">
+                    <circle id="node-parking" cx="300" cy="100" r="10" fill="#ef4444"/>
+                    <text x="300" y="122" font-family="var(--font-sans)" font-weight="600" font-size="8" fill="#f8fafc" text-anchor="middle">PARKING SYSTEM</text>
+                  </g>
+                  <g class="map-node" onclick="loadMission(2)">
+                    <circle id="node-cctv-air" cx="200" cy="130" r="10" fill="#ef4444"/>
+                    <text id="node-cctv-air-txt" x="200" y="152" font-family="var(--font-sans)" font-weight="600" font-size="8" fill="#f8fafc" text-anchor="middle">CCTV SYSTEM</text>
+                  </g>
+                </svg>
+              </div>
+              <h3 class="glitch-text">KOTA MALANG MEMBUTUHKAN BANTUANMU</h3>
+              <p style="font-size: 0.95rem; line-height: 1.5; max-width: 480px;">Pilih salah satu sistem error di panel samping atau klik node merah pada peta kota Malang di atas untuk mulai memecahkan tantangan!</p>
+            </div>
+            
+            <!-- ==========================================
+                 CHALLENGE: CYBER SECURITY ANALYST
+                 ========================================== -->
+            
+            <!-- CYBER MISSION 1: TRAFFIC CONTROL (Caesar Cipher) -->
+            <div id="sec-mission-1" class="mission-view">
+              <div class="mission-desc">
+                Sistem Traffic Control Malang terenkripsi! Ada temuan petunjuk visual berupa QR Code di lapangan. Dekripsi kode rahasia di bawah dan temukan <strong>Recovery Key</strong> yang tepat.
+              </div>
+              <div class="mission-workspace">
+                <div class="workspace-left">
+                  <div class="panel-header">Scan QR Code</div>
+                  <div class="panel-content">
+                    <div class="qr-display">
+                      <div id="qr-container"></div>
+                    </div>
+                    <div class="qr-extract-box">
+                      <span>Hasil Mentah Scan:</span>
+                      <strong id="qr-scanned-raw">WKH WUDIILF SDVVZRUG LV JUHHQ</strong>
+                    </div>
+                  </div>
+                </div>
+                <div class="workspace-right">
+                  <div class="panel-header">Alat Dekripsi Caesar Cipher</div>
+                  <div class="panel-content">
+                    <div class="caesar-tool">
+                      <div class="cipher-card" id="caesar-cipher-card">
+                        "WKH WUDIILF SDVVZRUG LV JUHHQ"
+                      </div>
+                      <div class="caesar-controls">
+                        <div class="slider-group">
+                          <span>Geser Abjad (Shift Key):</span>
+                          <span id="caesar-shift-val">0</span>
+                        </div>
+                        <input type="range" class="caesar-slider" id="caesar-shift" min="0" max="25" value="0" oninput="updateCaesarShift()">
+                        <div class="caesar-preview-box" id="caesar-preview">
+                          WKH WUDIILF SDVVZRUG LV JUHHQ
+                        </div>
+                      </div>
+                      
+                      <!-- UX Hint Accordion -->
+                      <div class="hint-accordion">
+                        <button class="hint-toggle-btn" onclick="toggleHintPanel(0)">💡 Butuh Petunjuk? (Klik di sini)</button>
+                        <div id="hint-content-0" class="hint-content">
+                          Julius Caesar menggunakan metode geser karakter alfabet. Geser slider ke kanan sampai kalimatnya berubah menjadi bahasa Inggris yang logis. Kata terakhir adalah kuncinya!
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="mission-actions">
+                <div class="recovery-input-container">
+                  <input type="text" id="sec-key-1" placeholder="Masukkan Kata Kunci Pemulihan..." autocomplete="off">
+                </div>
+                <button class="glow-btn" onclick="submitRecoveryKey(0)">Kirim Kunci 🔑</button>
+              </div>
+            </div>
+            
+            <!-- CYBER MISSION 2: PARKING SYSTEM (Base64) -->
+            <div id="sec-mission-2" class="mission-view">
+              <div class="mission-desc">
+                Server Parkir Mall Malang mati karena database diblokir hacker. Ditemukan log sisa payload terenkripsi dengan format **Base64**. Pecahkan untuk memulihkan slot parkir kota.
+              </div>
+              <div class="mission-workspace">
+                <div class="workspace-left">
+                  <div class="panel-header">Konsol Log Server Parkir</div>
+                  <div class="panel-content" style="padding: 0; align-items: stretch;">
+                    <div class="b64-log-feed">
+                      <div class="log-line danger">[ERROR] DB Authentication Failure: server locked.</div>
+                      <div class="log-line">[INFO] Remote Server challenging restoration credentials...</div>
+                      <div class="log-line danger">[LOCKOUT] Authentication Token required.</div>
+                      <div class="log-line success">[DEBUG] Found Encrypted Payload: <span class="highlight" id="b64-payload-text">UEFSS0lORw==</span> <button class="glow-btn" style="padding: 1px 4px; font-size: 0.65rem; vertical-align: middle; margin-left: 5px;" onclick="copyPayloadText()">Salin 📋</button></div>
+                      <div class="log-line">[INFO] Format detected: Base64 Encoding.</div>
+                      <div class="log-line">[ACTION] Decode payload below to extract key.</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="workspace-right">
+                  <div class="panel-header">Base64 Decoder Sandbox</div>
+                  <div class="panel-content">
+                    <div class="b64-sandbox">
+                      <label style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">Tempel kode siber di sini untuk didecode:</label>
+                      <textarea id="b64-sandbox-input" placeholder="Ketik atau tempel kode (contoh: UEFSS0lORw==) di sini..." oninput="runBase64Sandbox()"></textarea>
+                      <div class="sandbox-output" id="b64-sandbox-output">
+                        Hasil Decode: (Menunggu input teks...)
+                      </div>
+                      
+                      <!-- UX Hint Accordion -->
+                      <div class="hint-accordion">
+                        <button class="hint-toggle-btn" onclick="toggleHintPanel(1)">💡 Butuh Petunjuk? (Klik di sini)</button>
+                        <div id="hint-content-1" class="hint-content">
+                          Copy string merah `<span id="hint-b64-payload" style="font-family:var(--font-mono)">UEFSS0lORw==</span>` di panel kiri log, lalu tempel di kotak teks di atas untuk melihat kata aslinya. Masukkan kata hasil decode sebagai kunci pemulihan.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="mission-actions">
+                <div class="recovery-input-container">
+                  <input type="text" id="sec-key-2" placeholder="Masukkan Kata Kunci Pemulihan..." autocomplete="off">
+                </div>
+                <button class="glow-btn" onclick="submitRecoveryKey(1)">Kirim Kunci 🔑</button>
+              </div>
+            </div>
+            
+            <!-- CYBER MISSION 3: CCTV MONITORING (Hidden Clue) -->
+            <div id="sec-mission-3" class="mission-view">
+              <div class="mission-desc">
+                CCTV Malang terinfeksi malware analog. Sinyal kamera CCTV Balaikota terdistorsi. Pilih saluran CCTV yang rusak, putar filter Kontras, Eksposur, dan Zoom untuk membaca recovery key yang disembunyikan.
+              </div>
+              <div class="mission-workspace">
+                <div class="workspace-left">
+                  <div class="panel-header">Saluran CCTV Malang</div>
+                  <div class="panel-content" style="padding: 10px;">
+                    <div class="cctv-grid-container">
+                      <div class="cctv-channel active" onclick="selectCCTVChannel(1)">
+                        <canvas class="cctv-canvas" id="cctv-ch1"></canvas>
+                        <div class="cctv-label">CH 01 - Balai Kota (Aktif)</div>
+                      </div>
+                      <div class="cctv-channel" onclick="selectCCTVChannel(2)">
+                        <canvas class="cctv-canvas" id="cctv-ch2"></canvas>
+                        <div class="cctv-label">CH 02 - Alun-Alun (Aktif)</div>
+                      </div>
+                      <div class="cctv-channel" onclick="selectCCTVChannel(3)">
+                        <canvas class="cctv-canvas" id="cctv-ch3"></canvas>
+                        <div class="cctv-label">CH 03 - Jl. Ijen (RUSAK / NOISE)</div>
+                      </div>
+                      <div class="cctv-channel" onclick="selectCCTVChannel(4)">
+                        <canvas class="cctv-canvas" id="cctv-ch4"></canvas>
+                        <div class="cctv-label">CH 04 - Arjosari (Aktif)</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="workspace-right">
+                  <div class="panel-header">Penyaring Frekuensi Analog (CH 03)</div>
+                  <div class="panel-content">
+                    <div class="cctv-controls-panel">
+                      <div class="cctv-slider-row">
+                        <label>Filter Kontras: <span id="cctv-contrast-val">20%</span></label>
+                        <input type="range" id="cctv-contrast-slider" min="0" max="100" value="20" oninput="updateCCTVFilters()">
+                      </div>
+                      <div class="cctv-slider-row">
+                        <label>Filter Eksposur: <span id="cctv-brightness-val">20%</span></label>
+                        <input type="range" id="cctv-brightness-slider" min="0" max="100" value="20" oninput="updateCCTVFilters()">
+                      </div>
+                      <div class="cctv-slider-row">
+                        <label>Zoom Kamera: <span id="cctv-zoom-val">1.0x</span></label>
+                        <input type="range" id="cctv-zoom-slider" min="10" max="40" value="10" oninput="updateCCTVFilters()">
+                      </div>
+                      
+                      <!-- UX Hint Accordion -->
+                      <div class="hint-accordion">
+                        <button class="hint-toggle-btn" onclick="toggleHintPanel(2)">💡 Butuh Petunjuk? (Klik di sini)</button>
+                        <div id="hint-content-2" class="hint-content">
+                          Klik kotak **CH 03 (Jl. Ijen)** di kiri untuk aktifkan kamera. Atur filter agar mendekati: Kontras **80%**, Eksposur **60%**, dan Zoom **3.0x** untuk menghilangkan statik noise dan membaca kuncinya di poster menara jam!
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="mission-actions">
+                <div class="recovery-input-container">
+                  <input type="text" id="sec-key-3" placeholder="Masukkan Kata Kunci Pemulihan..." autocomplete="off">
+                </div>
+                <button class="glow-btn" onclick="submitRecoveryKey(2)">Kirim Kunci 🔑</button>
+              </div>
+            </div>
+            
+            <!-- ==========================================
+                 CHALLENGE: SOFTWARE ENGINEER (PROGRAMMER)
+                 ========================================== -->
+            
+            <!-- PROG MISSION 1: TRAFFIC CONTROL (Logic repair) -->
+            <div id="prog-mission-1" class="mission-view">
+              <div class="mission-desc">
+                Logika lampu lalu lintas bermasalah. Lampu hijau menyala (`"GREEN"`), namun program malah memerintahkan kendaraan berhenti (`print("STOP")`). Perbaiki bug ini di editor agar kendaraan berjalan!
+              </div>
+              <div class="mission-workspace">
+                <div class="workspace-left">
+                  <div class="panel-header">Kode Editor - traffic_control.py</div>
+                  <div class="ide-container">
+                    <div class="ide-topbar">
+                      <div class="ide-tab">traffic_control.py</div>
+                    </div>
+                    <div class="ide-editor-area">
+                      <div class="ide-linenumbers">
+                        <span>1</span><span>2</span><span>3</span>
+                      </div>
+                      <div class="ide-textarea-wrapper">
+                        <!-- IDE line highlighting overlay will be applied by CSS -->
+                        <textarea class="ide-textarea" id="prog-code-1" spellcheck="false" oninput="onCodeEditorInput(1)">traffic_light = "GREEN"
+if traffic_light == "GREEN":
+    print("STOP")</textarea>
+                        <div class="ide-line-highlight" style="top: 38px;">Baris Bermasalah! ⚠️</div>
+                      </div>
+                    </div>
+                    <div class="ide-console" id="ide-console-1">
+                      <div class="ide-console-line">[SISTEM] Siap diuji. Perbaiki perintah print() di baris ke-3.</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="workspace-right">
+                  <div class="panel-header">Simulasi Lalu Lintas Interaktif</div>
+                  <div class="panel-content" style="padding:0;">
+                    <div class="sim-container">
+                      <canvas class="sim-canvas" id="sim-traffic-canvas"></canvas>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="mission-actions">
+                <!-- Hint button -->
+                <button class="hint-toggle-btn text-btn" onclick="toggleHintPanel(3)">💡 Tampilkan Tips</button>
+                <button class="glow-btn" onclick="runDiagnostic(0)">Jalankan Kode ▶️</button>
+              </div>
+              <div id="hint-content-3" class="hint-content accordion-standalone">
+                Kendaraan harus berjalan saat lampu hijau. Ubah baris ke-3 dari `print("STOP")` menjadi `print("GO")`.
+              </div>
+            </div>
+            
+            <!-- PROG MISSION 2: SMART PARKING (Operator repair) -->
+            <div id="prog-mission-2" class="mission-view">
+              <div class="mission-desc">
+                Kesalahan operator aritmatika! Sistem sensor parkir Malang malah <strong>menjumlahkan</strong> slot parkir kosong ketika ada mobil yang masuk. Ganti operator matematika yang keliru pada baris ke-3.
+              </div>
+              <div class="mission-workspace">
+                <div class="workspace-left">
+                  <div class="panel-header">Kode Editor - smart_parking.py</div>
+                  <div class="ide-container">
+                    <div class="ide-topbar">
+                      <div class="ide-tab">smart_parking.py</div>
+                    </div>
+                    <div class="ide-editor-area">
+                      <div class="ide-linenumbers">
+                        <span>1</span><span>2</span><span>3</span>
+                      </div>
+                      <div class="ide-textarea-wrapper">
+                        <textarea class="ide-textarea" id="prog-code-2" spellcheck="false" oninput="onCodeEditorInput(2)">available_slots = 20
+cars_entering = 5
+remaining = available_slots + cars_entering</textarea>
+                        <div class="ide-line-highlight" style="top: 38px;">Baris Bermasalah! ⚠️</div>
+                      </div>
+                    </div>
+                    <div class="ide-console" id="ide-console-2">
+                      <div class="ide-console-line">[SISTEM] Siap diuji. Perbaiki rumus matematika di baris ke-3.</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="workspace-right">
+                  <div class="panel-header">Simulasi Lahan Parkir Malang</div>
+                  <div class="panel-content" style="padding:0;">
+                    <div class="sim-container">
+                      <canvas class="sim-canvas" id="sim-parking-canvas"></canvas>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="mission-actions">
+                <button class="hint-toggle-btn text-btn" onclick="toggleHintPanel(4)">💡 Tampilkan Tips</button>
+                <button class="glow-btn" onclick="runDiagnostic(1)">Jalankan Kode ▶️</button>
+              </div>
+              <div id="hint-content-4" class="hint-content accordion-standalone">
+                Ketika ada mobil masuk (`cars_entering = 5`), maka sisa slot kosong (`remaining`) harus berkurang. Ubah tanda `+` di baris ke-3 menjadi `-`.
+              </div>
+            </div>
+            
+            <!-- PROG MISSION 3: AIR QUALITY MONITOR (Condition repair) -->
+            <div id="prog-mission-3" class="mission-view">
+              <div class="mission-desc">
+                Logika alarm udara terbalik! Alarm polusi (`ALERT`) tidak aktif padahal tingkat polusi udara Malang membahayakan (`AQI = 180`). Perbaiki operator perbandingan kondisional pada baris ke-2.
+              </div>
+              <div class="mission-workspace">
+                <div class="workspace-left">
+                  <div class="panel-header">Kode Editor - air_monitor.py</div>
+                  <div class="ide-container">
+                    <div class="ide-topbar">
+                      <div class="ide-tab">air_monitor.py</div>
+                    </div>
+                    <div class="ide-editor-area">
+                      <div class="ide-linenumbers">
+                        <span>1</span><span>2</span><span>3</span>
+                      </div>
+                      <div class="ide-textarea-wrapper">
+                        <textarea class="ide-textarea" id="prog-code-3" spellcheck="false" oninput="onCodeEditorInput(3)">aqi = 180
+if aqi < 150:
+    print("ALERT")</textarea>
+                        <div class="ide-line-highlight" style="top: 20px;">Baris Bermasalah! ⚠️</div>
+                      </div>
+                    </div>
+                    <div class="ide-console" id="ide-console-3">
+                      <div class="ide-console-line">[SISTEM] Siap diuji. Perbaiki perbandingan logika pada baris ke-2.</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="workspace-right">
+                  <div class="panel-header">Tingkat Polusi Udara Real-Time</div>
+                  <div class="panel-content" style="padding:0;">
+                    <div class="sim-container">
+                      <canvas class="sim-canvas" id="sim-air-canvas"></canvas>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="mission-actions">
+                <button class="hint-toggle-btn text-btn" onclick="toggleHintPanel(5)">💡 Tampilkan Tips</button>
+                <button class="glow-btn" onclick="runDiagnostic(2)">Jalankan Kode ▶️</button>
+              </div>
+              <div id="hint-content-5" class="hint-content accordion-standalone">
+                Alarm harus berbunyi jika tingkat polusi udara (`aqi = 180`) melampaui batas bahaya (`150`). Ubah tanda perbandingan kurang dari `<` menjadi lebih dari `>` di baris ke-2.
+              </div>
+            </div>
+            
+          </div>
+        </main>
+      </div>
+    </div>
+    
+    <!-- ==========================================
+         3. VICTORY SCREEN (RESTORED & LEADERBOARD)
+         ========================================== -->
+    <div id="victory-screen" class="screen">
+      <div class="victory-box glow-panel success">
+        <h1 class="restore-banner glitch-text" id="victory-banner">SMART CITY BERHASIL DIPULIHKAN!</h1>
+        
+        <!-- Flag Box (Only for security analyst) -->
+        <div id="flag-box-container" style="display:none;">
+          <div style="font-size:0.8rem; font-family:var(--font-sans); font-weight: 600; color:var(--text-muted); text-transform:uppercase; margin-bottom:8px; letter-spacing:1px;">FLAG PENYELAMATAN KOTA</div>
+          <div class="flag-box">SAVE-MALANG-CITY</div>
+        </div>
+        
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Waktu Penyelesaian</div>
+            <div id="final-time" class="stat-val">00:00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Kesalahan Input</div>
+            <div id="final-errors" class="stat-val">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Skor Akhir</div>
+            <div id="final-score" class="stat-val">0</div>
+          </div>
+        </div>
+        
+        <!-- Real-time Leaderboard -->
+        <div class="leaderboard-container">
+          <h3 class="leaderboard-title">🏆 Papan Skor Operasi (Siswa SMA/SMK)</h3>
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th style="width: 60px; text-align: center;">Rank</th>
+                <th>Nama Tim</th>
+                <th>Sekolah</th>
+                <th style="width: 100px; text-align: right;">Skor Akhir</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-rows">
+              <!-- Inserted dynamically -->
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Academic Promotion Box -->
+        <div class="promo-card">
+          <div class="promo-tagline">Membangun Masa Depan bersama Informatika & Sistem Informasi</div>
+          <div class="promo-grid">
+            <div class="promo-col">
+              <h4>DIVISI INFORMATIKA</h4>
+              <ul>
+                <li>Belajar Cyber Security & Kriptografi</li>
+                <li>Pemrograman & Rekayasa Perangkat Lunak</li>
+                <li>Analisis Algoritma & AI Cerdas</li>
+                <li>Membangun Sistem Pintar Smart City</li>
+              </ul>
+            </div>
+            <div class="promo-col">
+              <h4>DIVISI SISTEM INFORMASI</h4>
+              <ul>
+                <li>Merancang Dashboard Informasi Menarik</li>
+                <li>Monitoring Sistem Keamanan Jaringan</li>
+                <li>Visualisasi Data & Analitik Bisnis</li>
+                <li>Manajemen & Strategi Layanan Digital</li>
+              </ul>
+            </div>
+          </div>
+          <div class="promo-closing">
+            "Kuliah di Informatika dan Sistem Informasi bukan hanya belajar teori atau coding, tetapi membangun dan mengamankan sistem nyata di masyarakat seperti smart city, transportasi, keamanan siber, dan layanan publik digital."
+          </div>
+        </div>
+        
+        <div>
+          <button class="glow-btn success" style="padding: 14px 30px; font-size: 1rem;" onclick="restartToMenu()">Main Lagi & Raih Skor Lebih Tinggi! 🎮</button>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+
+  <!-- Custom UI Modals (Familiar Discord-style overlay dialogs) -->
+  <!-- Modal: ALERT popup replacement -->
+  <div id="custom-alert" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-icon-badge" id="alert-badge">🔔</div>
+      <h3 id="alert-title">Notifikasi</h3>
+      <p id="alert-text">Isi pesan...</p>
+      <button class="glow-btn" onclick="closeAlert()">Siap! 👍</button>
+    </div>
+  </div>
+
+  <!-- Modal: CONFIRM reset popup replacement -->
+  <div id="custom-confirm" class="modal-overlay">
+    <div class="modal-card confirm-card">
+      <div class="modal-icon-badge confirm-badge">⚠️</div>
+      <h3>Konfirmasi Ulang</h3>
+      <p id="confirm-text">Apakah kamu yakin ingin mengulang permainan dari awal? Semua skor saat ini akan dihapus.</p>
+      <div class="confirm-actions">
+        <button class="glow-btn danger" id="confirm-yes-btn">Ya, Reset 🔄</button>
+        <button class="glow-btn" onclick="closeConfirm()">Batal ❌</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="qrcode.min.js?v=6.0"></script>
+  <script src="leaderboard.js?v=6.0"></script>
+  <script src="app.js?v=6.0"></script>
+</body>
+</html>
