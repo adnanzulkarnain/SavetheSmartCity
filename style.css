@@ -1573,3 +1573,202 @@ input[type=range]::-webkit-slider-thumb {
   color: #ffffff;
   background-color: var(--error-red);
 }
+
+/* ==========================================================================
+   RESPONSIVENESS: MOBILE DEVICES & TABLETS (MAX-WIDTH: 768PX)
+   ========================================================================== */
+@media screen and (max-width: 768px) {
+  /* 1. Reset shell layout: allow vertical scrolling */
+  body {
+    overflow-y: auto;
+  }
+  
+  #app-container {
+    height: auto;
+    max-height: none;
+    overflow-y: visible;
+    padding: 8px;
+  }
+  
+  .screen {
+    height: auto;
+    min-height: calc(100vh - 16px);
+  }
+  
+  /* 2. Onboarding Screen Adjustments */
+  .welcome-box {
+    padding: 16px 12px;
+    margin: 8px 0;
+  }
+  
+  .role-selector {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  
+  .role-card {
+    padding: 12px 10px;
+  }
+  
+  /* 3. Header HUD Adjustments */
+  #game-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  
+  .header-left {
+    justify-content: space-between;
+    width: 100%;
+  }
+  
+  .hud-progress-wrapper {
+    width: 100%;
+    margin: 2px 0;
+  }
+  
+  .header-right {
+    justify-content: space-between;
+    width: 100%;
+    gap: 8px;
+  }
+  
+  .hud-item {
+    align-items: center;
+  }
+  
+  .hud-val.team-val {
+    max-width: 110px;
+  }
+  
+  /* 4. Game Content: Sidebar to horizontal tab bar */
+  #game-content {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 6px;
+  }
+  
+  .status-sidebar {
+    height: auto;
+    border-right: none;
+    border-bottom: var(--border-flat);
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .sidebar-title {
+    display: none; /* Hide header text to save space */
+  }
+  
+  .sidebar-menu {
+    flex-direction: row;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 4px;
+    gap: 6px;
+    height: auto;
+    flex: 1;
+    scrollbar-width: none; /* Firefox */
+  }
+  
+  .sidebar-menu::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+  }
+  
+  .menu-item {
+    display: inline-flex;
+    flex-direction: row;
+    gap: 6px;
+    padding: 6px 10px;
+    font-size: 0.72rem;
+    flex-shrink: 0;
+    border: var(--border-flat);
+    border-radius: var(--border-radius-element);
+    background: rgba(255, 255, 255, 0.005);
+  }
+  
+  .menu-item .menu-item-left {
+    margin-right: 4px;
+  }
+  
+  .sidebar-footer {
+    display: flex;
+    padding: 4px;
+    border-top: none;
+    align-items: center;
+  }
+  
+  .sidebar-footer .glow-btn {
+    padding: 5px 10px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    width: auto;
+  }
+  
+  /* 5. Central Dashboard Display Area */
+  .display-header {
+    padding: 8px 10px;
+  }
+  
+  .display-body {
+    padding: 8px 10px;
+    overflow-y: visible;
+  }
+  
+  /* 6. Mission Workspaces layout */
+  .mission-workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    gap: 12px;
+    height: auto;
+  }
+  
+  .workspace-left, .workspace-right {
+    height: 340px; /* Force visual heights for panels when stacked */
+    overflow-y: auto;
+  }
+  
+  /* 7. Action submissions */
+  .mission-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding-top: 8px;
+  }
+  
+  .recovery-input-container {
+    max-width: none;
+  }
+  
+  .mission-actions button.glow-btn {
+    width: 100%;
+    padding: 8px 12px;
+  }
+  
+  /* 8. Victory Screen Layout */
+  .victory-box {
+    padding: 16px 12px;
+  }
+  
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  
+  .promo-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  /* 9. Visual alignment tweaks */
+  .cctv-controls-panel {
+    width: 100%;
+  }
+  
+  .caesar-tool {
+    width: 100%;
+  }
+}
